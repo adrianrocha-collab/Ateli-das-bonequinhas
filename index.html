@@ -31,8 +31,23 @@
       </div>
       <h1 class="game-title">Ateliê das Bonequinhas 👑</h1>
       <p class="subtitle">Escolha sua bonequinha princesa para começar! 💖</p>
-      <div class="princess-grid" id="princess-grid" aria-label="Escolha uma bonequinha"></div>
-      <p class="hint" id="hint">✨ Toque em uma bonequinha para escolhê-la. Ganhe moedas 🪙 no Quiz ou na Beleza para desbloquear as 🔒</p>
+      <p class="hint" id="hint">✨ Ganhe moedas 🪙 no Quiz ou na Beleza para desbloquear novas bonequinhas.</p>
+
+      <section class="colecao" aria-labelledby="titulo-liberadas">
+        <div class="colecao-topo">
+          <h2 id="titulo-liberadas">💖 Minhas bonequinhas</h2>
+          <span class="contador" id="contador"></span>
+        </div>
+        <progress class="progresso" id="progresso" value="0" max="1" aria-label="Bonequinhas desbloqueadas"></progress>
+        <div class="princess-grid" id="grid-liberadas"></div>
+      </section>
+
+      <section class="colecao colecao-bloqueada" id="secao-bloqueadas" aria-labelledby="titulo-bloqueadas">
+        <div class="colecao-topo">
+          <h2 id="titulo-bloqueadas">🔒 Para desbloquear</h2>
+        </div>
+        <div id="grupos-bloqueadas"></div>
+      </section>
     </div>
   </section>
 
@@ -67,15 +82,15 @@
           <label>👁️ Cor dos Olhos</label>
           <div class="options colors" id="ops-olhos"></div>
         </div>
-        <div class="control-group">
-          <label>✨ Atributos (valem no Modo Beleza)</label>
-          <div class="atributos" id="atributos"></div>
-        </div>
         <div class="modos">
           <button class="btn-duelo btn-quiz" id="btn-modo-quiz" type="button">🧠 Modo Quiz</button>
           <button class="btn-duelo btn-beleza" id="btn-modo-beleza" type="button">💅 Modo Beleza</button>
         </div>
       </div>
+      <aside class="control-group painel-atributos" aria-live="polite">
+        <label>✨ Atributos (valem no Modo Beleza)</label>
+        <div class="atributos" id="atributos"></div>
+      </aside>
     </div>
   </section>
 
@@ -84,6 +99,7 @@
     <header class="desfile-header">
       <h2>🧠 Modo Quiz: Desfile no Castelo 🏰</h2>
       <div class="pontuacao">Pontos: <span id="pontos">0</span> / 5</div>
+      <button class="btn-voltar" id="btn-sair-quiz" type="button">↩️ Sair</button>
     </header>
     <div class="castle-redcarpet" id="cenario-desfile">
       <div class="castle-silhouette" id="castle-sil"></div>
@@ -94,10 +110,11 @@
     </div>
     <div class="quiz-area" id="quiz-area" hidden>
       <div class="quiz-card">
+        <span class="tema-pergunta" id="tema-pergunta"></span>
         <p id="pergunta"></p>
         <div id="alternativas" class="alternativas"></div>
       </div>
-      <div id="feedback"></div>
+      <div id="feedback" role="status"></div>
     </div>
     <div class="botoes-desfile">
       <button class="btn-proxima" id="btn-proxima" type="button" hidden>Próxima pergunta ➜</button>

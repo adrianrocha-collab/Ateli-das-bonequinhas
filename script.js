@@ -6,6 +6,16 @@
 const $ = (id) => document.getElementById(id);
 const $$ = (sel) => document.querySelectorAll(sel);
 
+// Embaralhamento justo (Fisher-Yates)
+function embaralhar(lista) {
+  const v = lista.slice();
+  for (let i = v.length - 1; i > 0; i--) {
+    const k = Math.floor(Math.random() * (i + 1));
+    [v[i], v[k]] = [v[k], v[i]];
+  }
+  return v;
+}
+
 /* ----------------------- Dados (nomes originais) ----------------------- */
 
 const NOMES = [
@@ -73,21 +83,41 @@ const PAL = [
   ["#ff9800", "#ffe0b2"]
 ];
 
-/* ----------------------- Perguntas 1º ano ----------------------- */
+/* ----------------------- Perguntas (nível 3º/4º ano) ----------------------- */
 
+// certa: resposta correta; erradas: as outras opções (a ordem é embaralhada na tela)
 const PERGUNTAS = [
-  { q: "Quanto é 2 + 2?", a: ["3", "4", "5", "2"], c: 1 },
-  { q: "Qual cor do céu num dia ensolarado?", a: ["Verde", "Azul", "Vermelho", "Roxo"], c: 1 },
-  { q: "Quantas pernas tem um cachorro?", a: ["2", "3", "4", "5"], c: 2 },
-  { q: "Qual dia vem depois de segunda-feira?", a: ["Domingo", "Terça-feira", "Quarta-feira", "Sexta-feira"], c: 1 },
-  { q: "Quanto é 5 - 3?", a: ["1", "2", "3", "4"], c: 1 },
-  { q: "Qual fruto é amarelo e macaco adora?", a: ["Maçã", "Banana", "Uva", "Laranja"], c: 1 },
-  { q: "Quantas letras tem a palavra 'oi'?", a: ["1", "2", "3", "4"], c: 1 },
-  { q: "Qual estação é muito fria?", a: ["Verão", "Primavera", "Inverno", "Outono"], c: 2 },
-  { q: "Quanto é 10 + 0?", a: ["0", "1", "10", "20"], c: 2 },
-  { q: "Que animal mia?", a: ["Cachorro", "Gato", "Vaca", "Galinha"], c: 1 },
-  { q: "Qual número vem depois de 9?", a: ["8", "10", "11", "12"], c: 1 },
-  { q: "Quanto é 3 + 3?", a: ["5", "6", "7", "8"], c: 1 }
+  { tema: "➗ Matemática", q: "Quanto é 7 × 8?", certa: "56", erradas: ["54", "48", "63"] },
+  { tema: "➗ Matemática", q: "Quanto é 9 × 6?", certa: "54", erradas: ["56", "45", "63"] },
+  { tema: "➗ Matemática", q: "Quanto é 72 ÷ 8?", certa: "9", erradas: ["8", "7", "6"] },
+  { tema: "➗ Matemática", q: "Quanto é 145 + 278?", certa: "423", erradas: ["413", "323", "433"] },
+  { tema: "➗ Matemática", q: "Quanto é 500 - 163?", certa: "337", erradas: ["347", "437", "363"] },
+  { tema: "➗ Matemática", q: "A rainha tinha 24 joias e deu um quarto delas. Com quantas ficou?", certa: "18", erradas: ["6", "20", "12"] },
+  { tema: "➗ Matemática", q: "O baile começa às 14h45 e dura 1h30. A que horas termina?", certa: "16h15", erradas: ["15h75", "16h00", "15h15"] },
+  { tema: "➗ Matemática", q: "3 vestidos custam 45 moedas. Quanto custam 5 vestidos iguais?", certa: "75 moedas", erradas: ["60 moedas", "90 moedas", "55 moedas"] },
+  { tema: "➗ Matemática", q: "Qual número completa a sequência: 3, 6, 12, 24, ...?", certa: "48", erradas: ["30", "36", "42"] },
+  { tema: "➗ Matemática", q: "Quantos lados tem um hexágono?", certa: "6", erradas: ["5", "7", "8"] },
+  { tema: "📚 Português", q: "Qual é o plural de 'pão'?", certa: "pães", erradas: ["pãos", "pões", "pãeses"] },
+  { tema: "📚 Português", q: "Qual palavra está escrita corretamente?", certa: "exceção", erradas: ["excessão", "esceção", "eceção"] },
+  { tema: "📚 Português", q: "Qual é o antônimo (o contrário) de 'generoso'?", certa: "egoísta", erradas: ["bondoso", "gentil", "alegre"] },
+  { tema: "📚 Português", q: "Qual é um sinônimo de 'veloz'?", certa: "rápido", erradas: ["lento", "pesado", "calmo"] },
+  { tema: "📚 Português", q: "Na frase 'A princesa dançou lindamente', qual palavra é o verbo?", certa: "dançou", erradas: ["princesa", "lindamente", "A"] },
+  { tema: "📚 Português", q: "Quantas sílabas tem a palavra 'borboleta'?", certa: "4", erradas: ["3", "5", "2"] },
+  { tema: "📚 Português", q: "Qual destas palavras é proparoxítona?", certa: "lâmpada", erradas: ["castelo", "café", "anel"] },
+  { tema: "🔬 Ciências", q: "Qual é o planeta mais próximo do Sol?", certa: "Mercúrio", erradas: ["Vênus", "Terra", "Marte"] },
+  { tema: "🔬 Ciências", q: "Qual gás as plantas absorvem para fazer fotossíntese?", certa: "Gás carbônico", erradas: ["Oxigênio", "Hélio", "Hidrogênio"] },
+  { tema: "🔬 Ciências", q: "Qual destes animais é um mamífero?", certa: "Golfinho", erradas: ["Tubarão", "Pinguim", "Jacaré"] },
+  { tema: "🔬 Ciências", q: "Como se chama a passagem da água líquida para vapor?", certa: "Evaporação", erradas: ["Condensação", "Solidificação", "Fusão"] },
+  { tema: "🔬 Ciências", q: "Qual órgão bombeia o sangue pelo corpo?", certa: "Coração", erradas: ["Pulmão", "Fígado", "Estômago"] },
+  { tema: "🔬 Ciências", q: "Quantas patas tem uma aranha?", certa: "8", erradas: ["6", "10", "4"] },
+  { tema: "🌎 Geografia", q: "Qual é a capital do Brasil?", certa: "Brasília", erradas: ["Rio de Janeiro", "São Paulo", "Salvador"] },
+  { tema: "🌎 Geografia", q: "Qual é o maior oceano do planeta?", certa: "Pacífico", erradas: ["Atlântico", "Índico", "Ártico"] },
+  { tema: "🌎 Geografia", q: "Em qual região do Brasil fica a Bahia?", certa: "Nordeste", erradas: ["Norte", "Sudeste", "Sul"] },
+  { tema: "🌎 Geografia", q: "Em que continente fica o Egito?", certa: "África", erradas: ["Ásia", "Europa", "América"] },
+  { tema: "📜 História", q: "Em que ano o Brasil se tornou independente?", certa: "1822", erradas: ["1500", "1889", "1922"] },
+  { tema: "📜 História", q: "Quem assinou a Lei Áurea, em 1888?", certa: "Princesa Isabel", erradas: ["Dom Pedro I", "Tiradentes", "Dom João VI"] },
+  { tema: "🧩 Lógica", q: "Se hoje é quinta-feira, que dia será daqui a 10 dias?", certa: "Domingo", erradas: ["Sábado", "Segunda-feira", "Sexta-feira"] },
+  { tema: "🧩 Lógica", q: "Ana é mais alta que Bia, e Bia é mais alta que Clara. Quem é a mais baixa?", certa: "Clara", erradas: ["Ana", "Bia", "Não dá para saber"] }
 ];
 
 const PONTOS_PARA_GANHAR = 5;
@@ -269,31 +299,52 @@ function criarPersonagens() {
   });
 }
 
-function montarGridInicio() {
-  const grid = $("princess-grid");
-  grid.innerHTML = "";
-  personagens.forEach((p) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    const bloqueada = !desbloqueados.has(p.id);
-    btn.className = "card-princess" + (bloqueada ? " bloqueada" : "");
-    btn.setAttribute("aria-pressed", "false");
-    btn.innerHTML = (bloqueada ? `<span class="cadeado">🔒 ${p.custo} 🪙</span>` : "") +
-      desenharPrincesa(p, 110) +
-      `<span class="card-name-princess">${p.nome}</span>` +
-      `<span class="attr-mini-row">${htmlAtributos(p, true)}</span>`;
-    btn.addEventListener("click", () => {
-      if (bloqueada) {
-        tentarDesbloquear(p);
-        return;
-      }
-      $$(".card-princess").forEach((b) => b.setAttribute("aria-pressed", "false"));
-      btn.setAttribute("aria-pressed", "true");
-      usuarioIndex = p.id;
-      irParaMontagem();
-    });
-    grid.appendChild(btn);
+function criarCard(p) {
+  const bloqueada = !desbloqueados.has(p.id);
+  const falta = Math.max(0, p.custo - moedas);
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "card-princess" + (bloqueada ? " bloqueada" : "") + (bloqueada && !falta ? " disponivel" : "");
+  btn.innerHTML =
+    desenharPrincesa(p, 110) +
+    `<span class="card-name-princess">${p.nome}</span>` +
+    `<span class="attr-mini-row">${htmlAtributos(p, true)}</span>` +
+    (bloqueada ? `<span class="cadeado">${falta ? `🔒 ${p.custo} 🪙` : `🔓 Liberar por ${p.custo} 🪙`}</span>` : "");
+  btn.addEventListener("click", () => {
+    if (bloqueada) {
+      tentarDesbloquear(p);
+      return;
+    }
+    usuarioIndex = p.id;
+    irParaMontagem();
   });
+  return btn;
+}
+
+// Liberadas em cima; bloqueadas embaixo, agrupadas por preço. Tudo em ordem alfabética.
+function montarGridInicio() {
+  const ordenadas = personagens.slice().sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const liberadas = ordenadas.filter((p) => desbloqueados.has(p.id));
+  const bloqueadas = ordenadas.filter((p) => !desbloqueados.has(p.id));
+
+  $("grid-liberadas").replaceChildren(...liberadas.map(criarCard));
+  $("contador").textContent = `${liberadas.length} de ${personagens.length}`;
+  $("progresso").max = personagens.length;
+  $("progresso").value = liberadas.length;
+
+  const grupos = $("grupos-bloqueadas");
+  grupos.innerHTML = "";
+  [...new Set(bloqueadas.map((p) => p.custo))].sort((a, b) => a - b).forEach((custo) => {
+    const lista = bloqueadas.filter((p) => p.custo === custo);
+    const titulo = document.createElement("h3");
+    titulo.className = "grupo-titulo";
+    titulo.textContent = `${custo >= 10 ? "💎 Raras" : "🌟 Especiais"} · ${custo} 🪙 (${lista.length})`;
+    const grid = document.createElement("div");
+    grid.className = "princess-grid";
+    grid.append(...lista.map(criarCard));
+    grupos.append(titulo, grid);
+  });
+  $("secao-bloqueadas").hidden = bloqueadas.length === 0;
 }
 
 function irParaMontagem() {
@@ -396,7 +447,7 @@ function carregarMontagem() {
 /* ----------------------- Preview ----------------------- */
 
 function desenharPreview() {
-  $("preview-frame").innerHTML = desenharPrincesa(personagens[usuarioIndex], 230);
+  $("preview-frame").innerHTML = desenharPrincesa(personagens[usuarioIndex], 300);
   $("doll-name-badge").textContent = personagens[usuarioIndex].nome;
 }
 
@@ -623,21 +674,23 @@ function proximaPergunta() {
   quizRespondendo = false;
 
   if (ordemPerguntas.length === 0) {
-    ordemPerguntas = PERGUNTAS.map((_, i) => i).sort(() => 0.5 - Math.random());
+    ordemPerguntas = embaralhar(PERGUNTAS.map((_, i) => i));
   }
   const qIdx = ordemPerguntas.shift();
   const q = PERGUNTAS[qIdx];
 
+  $("tema-pergunta").textContent = q.tema;
   $("pergunta").textContent = q.q;
   const altContainer = $("alternativas");
   altContainer.innerHTML = "";
 
-  q.a.forEach((alt, i) => {
+  embaralhar([q.certa, ...q.erradas]).forEach((alt) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn-alt";
     btn.textContent = alt;
-    btn.addEventListener("click", () => responderPergunta(btn, i === q.c));
+    btn.dataset.certa = String(alt === q.certa);
+    btn.addEventListener("click", () => responderPergunta(btn, alt === q.certa));
     altContainer.appendChild(btn);
   });
 }
@@ -660,7 +713,9 @@ function responderPergunta(btn, correta) {
     });
   } else {
     btn.classList.add("errada");
-    $("feedback").textContent = "❌ Ops! Errou dessa vez. Tente a próxima!";
+    const botaoCerto = [...$$(".btn-alt")].find((b) => b.dataset.certa === "true");
+    botaoCerto.classList.add("correta");
+    $("feedback").textContent = `❌ Ops! A resposta certa era: ${botaoCerto.textContent}`;
     toast("Errou, tente novamente! 💖");
   }
 
@@ -816,7 +871,7 @@ function novaRodadaBeleza() {
 
 function renderEscolhaBeleza() {
   const p = personagens[usuarioIndex];
-  $("beleza-preview").innerHTML = desenharPrincesa(p, 150);
+  $("beleza-preview").innerHTML = desenharPrincesa(p, 200);
   $("beleza-atributos").innerHTML = htmlAtributos(p, false);
   $("beleza-sel-roupa").textContent = `Roupa: ${ROUPAS[p.roupa].nome}`;
 
@@ -1013,10 +1068,8 @@ function dispararConfete() {
 
 /* ----------------------- Voltar / Novo jogo ----------------------- */
 
-$("btn-voltar-inicio").onclick = () => {
-  etapa = "inicio";
-  trocarTela("tela-inicio");
-};
+$("btn-voltar-inicio").onclick = voltarParaSelecao;
+$("btn-sair-quiz").onclick = voltarParaSelecao;
 
 $("btn-novo-jogo").onclick = () => {
   pontosUsuario = 0;
@@ -1037,7 +1090,7 @@ function boot() {
     console.log("[Ateliê] Boot OK. Bonecas:", personagens.length);
   } catch (e) {
     console.error("[Ateliê] Erro boot:", e);
-    const grid = $("princess-grid");
+    const grid = $("grid-liberadas");
     if (grid) {
       grid.innerHTML = NOMES.map((nome, i) => `
         <button class="card-princess" type="button" onclick="selecionarDireto(${i})" style="border:5px solid #ff4fd8;background:#fff;border-radius:30px;padding:14px;cursor:pointer;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(255,79,216,0.25);">
